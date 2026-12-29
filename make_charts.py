@@ -90,15 +90,29 @@ def chart_a():
 
 # ---------- B. wall of series ----------
 def chart_b():
-    fig, axes = plt.subplots(10, 20, figsize=(11.7, 3.6))
-    hl = {(2, 3): TEAL, (5, 12): LAVA, (7, 17): GREEN}
-    gens = [seasonal, lambda: promo()[0], intermittent, lambda: np.nan_to_num(new_item())]
-    for (r, c), ax in np.ndenumerate(axes):
-        y = gens[(r * 7 + c * 3) % 4]()[:60]
-        col = hl.get((r, c), LIGHT)
-        ax.plot(y, color=col, lw=1.6 if col != LIGHT else 0.7)
-        ax.axis("off")
-    fig.subplots_adjust(wspace=0.15, hspace=0.25)
+    n = 60; t = np.arange(n)
+    pats = {
+        "Seasonal":       (TEAL,  lambda: 50 + 20 * np.sin(2 * np.pi * (t + rng.integers(0, 52)) / 26) + rng.normal(0, 3, n)),
+        "Trending":       ("#E0A100", lambda: 20 + rng.uniform(0.5, 1.2) * t + rng.normal(0, 4, n)),
+        "Promotions":     (NAVY, lambda: 40 + rng.normal(0, 2, n) + 40 * (rng.random(n) < 0.08)),
+        "Intermittent":   (GREEN, lambda: rng.integers(1, 6, n) * (rng.random(n) < 0.2)),
+        "New launch":     (LAVA,  lambda: np.where(t < (k := rng.integers(25, 45)), np.nan, 40 * (1 - np.exp(-(t - k) / 4)) + rng.normal(0, 2, n))),
+        "End of life":    ("#A0ACBE", lambda: 60 * np.exp(-t / rng.uniform(12, 25)) + rng.normal(0, 2, n)),
+        "Level shift":    ("#9B7FC4", lambda: 30 + 25 * (t > rng.integers(15, 45)) + rng.normal(0, 3, n)),
+    }
+    names = list(pats)
+    R, C = 8, 18
+    fig = plt.figure(figsize=(11.7, 4.2))
+    gs = fig.add_gridspec(R + 1, C, height_ratios=[1] * R + [0.9], wspace=0.18, hspace=0.35)
+    for r in range(R):
+        for c in range(C):
+            name = names[rng.integers(len(names))]; col, gen = pats[name]
+            ax = fig.add_subplot(gs[r, c]); ax.plot(t, gen(), color=col, lw=0.9); ax.axis("off")
+    lg = fig.add_subplot(gs[R, :]); lg.axis("off")
+    for i, name in enumerate(names):
+        x = i / len(names)
+        lg.plot([x, x + 0.025], [0.3, 0.3], color=pats[name][0], lw=3, transform=lg.transAxes)
+        lg.text(x + 0.032, 0.3, name, va="center", fontsize=11, color=NAVY, transform=lg.transAxes)
     save(fig, "B_wall_of_series")
 
 
