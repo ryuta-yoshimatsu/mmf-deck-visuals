@@ -126,8 +126,17 @@ def chart_c():
     gs = fig.add_gridspec(1, 2, width_ratios=[1.5, 1], wspace=0.3)
     ax = fig.add_subplot(gs[0])
     xs = np.linspace(0, 12, 241)
-    sig = 0.5 + 0.12 * xs / 12 + 0.22 * np.sin(2 * np.pi * xs / 3)
-    obs = sig + rng.normal(0, 0.04, xs.size)
+    # demand-like series: trend with a level shift, yearly + quarterly seasonality,
+    # promo spikes, a stock-out dip and autocorrelated noise
+    yr = 2 * np.pi * xs / 4
+    sig = (0.45 + 0.04 * xs + 0.10 * (xs > 5.2)
+           + 0.20 * np.sin(yr) + 0.08 * np.sin(2 * yr + 1.0) + 0.05 * np.cos(3 * yr))
+    ar = np.zeros(xs.size)
+    for i in range(1, xs.size): ar[i] = 0.75 * ar[i - 1] + rng.normal(0, 0.035)
+    obs = sig + ar
+    for p in [1.3, 3.1, 4.6, 6.9, 8.4, 9.6, 11.2]:
+        k = int(p * 20); obs[k:k + 3] += [0.32, 0.18, 0.06]
+    obs[int(7.6 * 20):int(7.6 * 20) + 5] -= 0.22
     lo, hi = obs.min(), obs.max(); nrm = lambda v: (v - lo) / (hi - lo)
     H = 0.7  # row height used by the line
     for w in range(W):
