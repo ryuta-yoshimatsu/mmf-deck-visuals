@@ -231,8 +231,8 @@ def chart_f():
 # ---------- G. accuracy vs one-size-fits-all ----------
 def chart_g():
     n = np.array([10, 100, 1_000, 10_000, 100_000])
-    single = np.array([0.24, 0.27, 0.29, 0.30, 0.30])
-    champ = np.array([0.20, 0.19, 0.18, 0.18, 0.18])
+    single = np.array([0.22, 0.26, 0.30, 0.33, 0.35])
+    champ = np.array([0.19, 0.20, 0.21, 0.215, 0.22])
     fig, ax = plt.subplots(figsize=(11.7, 3.9))
     ax.plot(n, single, color=LIGHT, lw=3, marker="o", ms=8)
     ax.plot(n, champ, color=LAVA, lw=3, marker="o", ms=8)
@@ -241,7 +241,7 @@ def chart_g():
     ax.text(n[-1] * 1.25, champ[-1], "Champion per series", va="center", color=LAVA, fontsize=13, fontweight="bold")
     ax.set_xscale("log"); ax.set_xlim(7, 1e6); ax.minorticks_off()
     ax.set_xticks(n, ["10", "100", "1K", "10K", "100K"]); ax.set_xlabel("Number of series")
-    ax.set_ylabel("Forecast error (WAPE)"); ax.set_ylim(0.1, 0.35)
+    ax.set_ylabel("Forecast error (WAPE)"); ax.set_ylim(0.1, 0.4)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
     ax.grid(axis="y", color=GRID); ax.spines["left"].set_visible(False)
     save(fig, "G_accuracy_gap")
