@@ -125,16 +125,29 @@ def chart_c():
     fig = plt.figure(figsize=(11.7, 4.4))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.5, 1], wspace=0.3)
     ax = fig.add_subplot(gs[0])
+    xs = np.linspace(0, 12, 241)
+    sig = 0.5 + 0.12 * xs / 12 + 0.22 * np.sin(2 * np.pi * xs / 3)
+    obs = sig + rng.normal(0, 0.04, xs.size)
+    lo, hi = obs.min(), obs.max(); nrm = lambda v: (v - lo) / (hi - lo)
+    H = 0.7  # row height used by the line
     for w in range(W):
-        y = W - 1 - w; tr_end = 6 + w * 1.5
-        ax.barh(y, tr_end, color=GRID, height=0.55)
-        ax.barh(y, 1.5, left=tr_end, color=LAVA, height=0.55)
+        y = W - 1 - w; tr_end = 6 + w * 1.5; te_end = tr_end + 1.5; y0 = y - H / 2
+        ax.add_patch(plt.Rectangle((0, y0 - 0.05), tr_end, H + 0.1, color=OAT, lw=0, zorder=0))
+        ax.add_patch(plt.Rectangle((tr_end, y0 - 0.05), 1.5, H + 0.1, color=LAVA, alpha=0.12, lw=0, zorder=0))
+        tr = xs <= te_end; fut = xs >= te_end; te = (xs >= tr_end) & (xs <= te_end)
+        ax.plot(xs[tr], y0 + H * nrm(obs[tr]), color=NAVY, lw=1.6)
+        ax.plot(xs[fut], y0 + H * nrm(obs[fut]), color=LIGHT, lw=1.2)
+        bias = [0.05, -0.04, 0.03, -0.05][w]  # forecasts are smooth and a bit off
+        ax.plot(xs[te], y0 + H * nrm(sig[te] + bias), color=LAVA, lw=2.2, ls=(0, (3, 1.5)))
         ax.text(-0.3, y, f"Window {w + 1}", ha="right", va="center", color=NAVY, fontsize=12)
-    ax.text(3, W - 0.2, "train", color=MUTED, ha="center", fontsize=11)
-    ax.text(6.75, W - 0.2, "test", color=LAVA, ha="center", fontsize=11)
-    ax.set_xlim(0, 12.5); ax.set_ylim(-0.6, W + 0.2); ax.axis("off")
-    ax.annotate("", xy=(12.4, -0.5), xytext=(0, -0.5), arrowprops=dict(arrowstyle="->", color=MUTED))
-    ax.text(12.4, -0.35, "time", color=MUTED, ha="right", fontsize=11)
+    ax.text(3, W - 0.38, "train", color=MUTED, ha="center", fontsize=11)
+    ax.text(6.75, W - 0.38, "test", color=LAVA, ha="center", fontsize=11)
+    ax.set_xlim(0, 12.5); ax.set_ylim(-1.15, W - 0.2); ax.axis("off")
+    ax.annotate("", xy=(12.4, -0.6), xytext=(0, -0.6), arrowprops=dict(arrowstyle="->", color=MUTED))
+    ax.text(12.4, -0.55, "time", color=MUTED, ha="right", va="bottom", fontsize=11)
+    from matplotlib.lines import Line2D
+    ax.legend([Line2D([], [], color=NAVY, lw=1.6), Line2D([], [], color=LAVA, lw=2.2, ls=(0, (3, 1.5))), Line2D([], [], color=LIGHT, lw=1.2)],
+              ["actual", "forecast", "not used yet"], loc="lower left", bbox_to_anchor=(0.0, -0.02), ncol=3, frameon=False, fontsize=11, handlelength=1.8)
     bx = fig.add_subplot(gs[1]); m = err.mean(1); order = np.argsort(m)[::-1]
     cols = [LAVA if i == m.argmin() else LIGHT for i in order]
     bx.barh(range(len(models)), m[order], color=cols, height=0.6)
